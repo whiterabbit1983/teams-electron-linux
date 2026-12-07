@@ -1,0 +1,16 @@
+{
+  "name": "teams-electron-linux",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Unofficial Linux desktop wrapper for Microsoft Teams",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "pack": "electron-packager . teams-electron-linux --platform=linux --out=dist --asar --prune=true --ignore=\"^/(test|dist|\\.github)(/|$)\""
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "@electron/packager": "20.3.1"
+  }
+}

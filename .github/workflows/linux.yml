@@ -1,0 +1,24 @@
+name: Linux build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test && npm run pack
+      - name: Smoke test packaged window
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          timeout 45 xvfb-run -a dist/teams-electron-linux-linux-x64/teams-electron-linux --smoke-test
+      - run: tar -C dist -czf teams-electron-linux-x64.tar.gz teams-electron-linux-linux-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teams-electron-linux-x64
+          path: teams-electron-linux-x64.tar.gz
