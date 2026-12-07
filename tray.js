@@ -1,3 +1,4 @@
+const { messageAlerts } = require('./message-alerts');
 const { trusted } = require('./policy');
 
 // Teams Web prefixes its window title with (N). Do not count individual
@@ -28,25 +29,31 @@ function bitmap(count) {
   }
   return buf;
 }
-function installTray({ Tray, nativeImage, Menu, app }, win) {
+function installTray({ Tray, nativeImage, Menu, app, Notification }, win) {
   const icon = count => nativeImage.createFromBitmap(bitmap(count), { width:32, height:32 });
   const tray = new Tray(icon(''));
   const show = () => { if (!win.isDestroyed()) { if(win.isMinimized()) win.restore(); win.show(); win.focus(); } };
-  tray.setContextMenu(Menu.buildFromTemplate([{label:'Открыть Teams', click:show},{label:'Выход',click:() => app.quit()}]));
+  const alerts = messageAlerts(Notification, show);
+  tray.setContextMenu(Menu.buildFromTemplate([
+    {label:'Открыть Teams', click:show},
+    {label:'Уведомлять при росте счётчика', type:'checkbox', checked:true, click:item=>alerts.setEnabled(item.checked)},
+    {label:'Выход',click:() => app.quit()}
+  ]));
   tray.on('click',show);
   const wc = win.webContents;
-  let last;
+  let last, loaded = false;
   function update(title) {
     const count = unread(wc.getURL(), title);
+    if (loaded && trusted(wc.getURL(), false)) alerts.update(count);
     if(count === last) return;
     last=count;
     tray.setImage(icon(count));
     tray.setToolTip(count ? `Teams — непрочитанных: ${count}` : 'Teams');
   }
   wc.on('page-title-updated', (_,title) => update(title));
-  wc.on('did-navigate', () => update(''));
-  wc.on('did-finish-load', () => update(wc.getTitle()));
-  win.once('closed', () => tray.destroy());
+  wc.on('did-navigate', () => { loaded = false; alerts.reset(); update(''); });
+  wc.on('did-finish-load', () => { loaded = true; update(wc.getTitle()); });
+  win.once('closed', () => { alerts.reset(); tray.destroy(); });
   update('');
 }
 module.exports = { unread, bitmap, installTray };

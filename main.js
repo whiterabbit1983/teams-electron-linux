@@ -36,7 +36,7 @@ app.whenReady().then(async () => {
   ses.setUserAgent(ses.getUserAgent().split(' ').filter(x => !x.startsWith('Electron/') && !x.startsWith('teams-electron-linux/')).join(' '));
   installScreenShare(ses, electron, (owner, sources) => pickSource(Menu, owner, sources));
   const allowed = (wc, permission, origin) => !!wc && trusted(wc.getURL(), false) && trusted(origin, false) && ['display-capture', 'media', 'notifications', 'fullscreen'].includes(permission);
-  ses.setPermissionCheckHandler((wc, p, origin) => allowed(wc, p, origin));
+  ses.setPermissionCheckHandler((wc, p, origin) => (!wc && p === 'notifications' && trusted(origin, false)) || allowed(wc, p, origin));
   ses.setPermissionRequestHandler((wc, p, cb, details) => cb(allowed(wc, p, details.requestingUrl)));
   const win = new BrowserWindow({ width: 1200, height: 800, title: 'Teams for Linux', autoHideMenuBar: true, webPreferences: prefs });
   installTray(electron, win);
