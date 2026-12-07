@@ -21,7 +21,16 @@ jobs:
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           timeout 30 xvfb-run -a ./node_modules/.bin/electron test/clipboard-linux.js
           timeout 30 xvfb-run -a ./node_modules/.bin/electron test/popup-linux.js
-          timeout 45 xvfb-run -a ./node_modules/.bin/electron test/x11-capture.js
+          sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends openbox
+          timeout 60 dbus-run-session -- xvfb-run -a sh -ec '
+            openbox >/tmp/teams-openbox.log 2>&1 &
+            for i in $(seq 1 50); do
+              xprop -root _NET_SUPPORTING_WM_CHECK | grep -q "window id" && break
+              sleep 0.1
+            done
+            exec ./node_modules/.bin/electron test/x11-capture.js
+          '
           timeout 60 xvfb-run -a dist/*.AppImage --appimage-extract-and-run --smoke-test
       - run: tar -C dist -czf teams-electron-linux-x64.tar.gz teams-electron-linux-linux-x64
       - uses: actions/upload-artifact@v4

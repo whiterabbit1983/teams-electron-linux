@@ -7,8 +7,8 @@ const { app, BrowserWindow, session } = electron;
 app.disableHardwareAcceleration();
 app.whenReady().then(async () => {
   const ses = session.defaultSession;
-  ses.protocol.handle('https', () => new Response('<body style="background:green">Capture fixture</body>', { headers: { 'content-type': 'text/html' } }));
-  installScreenShare(ses, electron, (_, sources) => (sources.find(s => s.id.startsWith('screen:')) ?? sources.find(s => s.id.startsWith('window:')))?.id);
+  ses.protocol.handle('https', () => new Response('<title>Teams capture fixture</title><body style="background:green">Capture fixture</body>', { headers: { 'content-type': 'text/html' } }));
+  installScreenShare(ses, electron, (_, sources) => (sources.find(s => s.name === 'Teams capture fixture') ?? sources.find(s => s.id.startsWith('screen:')))?.id);
   const win = new BrowserWindow({ webPreferences: { sandbox: true } });
   await win.loadURL(require('../policy').HOME);
   const size = await win.webContents.executeJavaScript(
