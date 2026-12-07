@@ -5,6 +5,7 @@ if (process.platform !== 'linux') {
 const electron = require('electron');
 const { app, BrowserWindow, dialog, shell, session, Menu } = electron;
 const { installScreenShare, pickSource } = require('./screen-share');
+const { installPermissions } = require('./permissions');
 const { installTray } = require('./tray');
 const { HOME, trusted } = require('./policy');
 const smoke = process.argv.includes('--smoke-test');
@@ -25,6 +26,10 @@ app.on('web-contents-created', (_, wc) => {
       }
     });
   }
+  wc.on('context-menu', (_, params) => {
+    if (!trusted(wc.getURL(), false) || !params.selectionText || !params.editFlags.canCopy) return;
+    Menu.buildFromTemplate([{ label: 'Копировать', click: () => { if (!wc.isDestroyed()) wc.copy(); } }]).popup({ window: BrowserWindow.fromWebContents(wc) });
+  });
   wc.setWindowOpenHandler(({ url }) => {
     if (trusted(url)) return { action: 'allow', overrideBrowserWindowOptions: { webPreferences: prefs } };
     external(url).catch(console.error);
@@ -35,9 +40,7 @@ app.whenReady().then(async () => {
   const ses = session.defaultSession;
   ses.setUserAgent(ses.getUserAgent().split(' ').filter(x => !x.startsWith('Electron/') && !x.startsWith('teams-electron-linux/')).join(' '));
   installScreenShare(ses, electron, (owner, sources) => pickSource(Menu, owner, sources));
-  const allowed = (wc, permission, origin) => !!wc && trusted(wc.getURL(), false) && trusted(origin, false) && ['display-capture', 'media', 'notifications', 'fullscreen'].includes(permission);
-  ses.setPermissionCheckHandler((wc, p, origin) => (!wc && p === 'notifications' && trusted(origin, false)) || allowed(wc, p, origin));
-  ses.setPermissionRequestHandler((wc, p, cb, details) => cb(allowed(wc, p, details.requestingUrl)));
+  installPermissions(ses);
   const win = new BrowserWindow({ width: 1200, height: 800, title: 'Teams for Linux', autoHideMenuBar: true, webPreferences: prefs });
   installTray(electron, win);
   if (smoke) { await win.loadURL('about:blank'); app.quit(); return; }
