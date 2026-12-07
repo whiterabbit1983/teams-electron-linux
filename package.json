@@ -5,12 +5,19 @@
   "description": "Unofficial Linux desktop wrapper for Microsoft Teams",
   "main": "main.js",
   "scripts": {
+    "appimage": "npm run pack && electron-builder --linux AppImage --x64 --prepackaged dist/teams-electron-linux-linux-x64 --publish never",
     "start": "electron .",
     "test": "node --test test/*.test.js",
     "pack": "electron-packager . teams-electron-linux --platform=linux --out=dist --asar --prune=true --ignore=\"^/(test|dist|\\.github)(/|$)\""
   },
+  "build": {
+    "appId": "io.github.whiterabbit1983.teams-electron-linux",
+    "artifactName": "${name}-${version}-${arch}.${ext}",
+    "linux": { "category": "Network", "executableName": "teams-electron-linux" }
+  },
   "devDependencies": {
+    "@electron/packager": "20.3.1",
     "electron": "45.6.1",
-    "@electron/packager": "20.3.1"
+    "electron-builder": "26.18.0"
   }
 }

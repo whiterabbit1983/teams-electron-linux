@@ -12,13 +12,36 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test && npm run pack
+      - name: Check release version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: npm test && npm run appimage
       - name: Smoke test packaged window
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
-          timeout 45 xvfb-run -a dist/teams-electron-linux-linux-x64/teams-electron-linux --smoke-test
+          timeout 60 xvfb-run -a dist/*.AppImage --appimage-extract-and-run --smoke-test
       - run: tar -C dist -czf teams-electron-linux-x64.tar.gz teams-electron-linux-linux-x64
       - uses: actions/upload-artifact@v4
         with:
           name: teams-electron-linux-x64
           path: teams-electron-linux-x64.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: dist/*.AppImage
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-appimage
+      - name: Publish AppImage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" ./*.AppImage --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
