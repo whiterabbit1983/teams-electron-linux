@@ -5,6 +5,7 @@ if (process.platform !== 'linux') {
 const electron = require('electron');
 const { app, BrowserWindow, dialog, shell, session, Menu } = electron;
 const { installScreenShare, pickSource } = require('./screen-share');
+const { installTray } = require('./tray');
 const { HOME, trusted } = require('./policy');
 const smoke = process.argv.includes('--smoke-test');
 const prefs = { sandbox: true, contextIsolation: true, nodeIntegration: false, webviewTag: false };
@@ -38,6 +39,7 @@ app.whenReady().then(async () => {
   ses.setPermissionCheckHandler((wc, p, origin) => allowed(wc, p, origin));
   ses.setPermissionRequestHandler((wc, p, cb, details) => cb(allowed(wc, p, details.requestingUrl)));
   const win = new BrowserWindow({ width: 1200, height: 800, title: 'Teams for Linux', autoHideMenuBar: true, webPreferences: prefs });
+  installTray(electron, win);
   if (smoke) { await win.loadURL('about:blank'); app.quit(); return; }
   while (!win.isDestroyed()) {
     try { await win.loadURL(HOME); break; } catch {
