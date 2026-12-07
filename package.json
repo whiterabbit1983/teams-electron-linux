@@ -1,6 +1,6 @@
 {
   "name": "teams-electron-linux",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Unofficial Linux desktop wrapper for Microsoft Teams",
   "main": "main.js",
@@ -13,7 +13,10 @@
   "build": {
     "appId": "io.github.whiterabbit1983.teams-electron-linux",
     "artifactName": "${name}-${version}-${arch}.${ext}",
-    "linux": { "category": "Network", "executableName": "teams-electron-linux" }
+    "linux": {
+      "category": "Network",
+      "executableName": "teams-electron-linux"
+    }
   },
   "devDependencies": {
     "@electron/packager": "20.3.1",

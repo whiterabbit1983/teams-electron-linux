@@ -2,7 +2,9 @@ if (process.platform !== 'linux') {
   console.error('This app only runs on Linux.');
   process.exit(1);
 }
-const { app, BrowserWindow, dialog, shell, session } = require('electron');
+const electron = require('electron');
+const { app, BrowserWindow, dialog, shell, session, Menu } = electron;
+const { installScreenShare, pickSource } = require('./screen-share');
 const { HOME, trusted } = require('./policy');
 const smoke = process.argv.includes('--smoke-test');
 const prefs = { sandbox: true, contextIsolation: true, nodeIntegration: false, webviewTag: false };
@@ -31,7 +33,8 @@ app.on('web-contents-created', (_, wc) => {
 app.whenReady().then(async () => {
   const ses = session.defaultSession;
   ses.setUserAgent(ses.getUserAgent().split(' ').filter(x => !x.startsWith('Electron/') && !x.startsWith('teams-electron-linux/')).join(' '));
-  const allowed = (wc, permission, origin) => !!wc && trusted(wc.getURL(), false) && trusted(origin, false) && ['media', 'notifications', 'fullscreen'].includes(permission);
+  installScreenShare(ses, electron, (owner, sources) => pickSource(Menu, owner, sources));
+  const allowed = (wc, permission, origin) => !!wc && trusted(wc.getURL(), false) && trusted(origin, false) && ['display-capture', 'media', 'notifications', 'fullscreen'].includes(permission);
   ses.setPermissionCheckHandler((wc, p, origin) => allowed(wc, p, origin));
   ses.setPermissionRequestHandler((wc, p, cb, details) => cb(allowed(wc, p, details.requestingUrl)));
   const win = new BrowserWindow({ width: 1200, height: 800, title: 'Teams for Linux', autoHideMenuBar: true, webPreferences: prefs });
