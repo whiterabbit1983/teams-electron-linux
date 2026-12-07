@@ -19,7 +19,10 @@ function installScreenShare(ses, { desktopCapturer, webContents, BrowserWindow }
       if (video && valid()) streams = { video };
     } catch (error) {
       console.warn('Screen sharing unavailable:', error.message);
-    } finally { callback(streams); }
+    } finally {
+      // Electron can throw synchronously while rejecting a video request without a source.
+      try { callback(streams); } catch (error) { if (streams.video) console.warn('Capture request ended:', error.message); }
+    }
   });
 }
 
