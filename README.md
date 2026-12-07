@@ -1,47 +1,51 @@
 # Teams Electron Linux
 
-Неофициальная Electron-обёртка для веб-версии Microsoft Teams. Работает только на Linux и не связана с Microsoft. Сессия входа сохраняется в профиле приложения. Только страницы Teams могут использовать микрофон, камеру и уведомления. Ссылки на внешние сайты открываются в системном браузере после подтверждения.
+An unofficial, Linux-only Electron app for [Microsoft Teams on the web](https://teams.cloud.microsoft/). It is not affiliated with Microsoft. The app keeps your sign-in session in its local profile. Only Teams pages can use the microphone, camera, and notifications. External links open in your default browser after you confirm.
 
-## Готовый AppImage (Linux x86_64)
+## Download the AppImage (Linux x86_64)
 
-Скачайте файл `.AppImage` из [последнего релиза](https://github.com/whiterabbit1983/teams-electron-linux/releases/latest). Сделайте его исполняемым (`chmod +x имя-файла.AppImage`) и запустите. Node.js для этого не нужен.
+Download the `.AppImage` from the [latest release](https://github.com/whiterabbit1983/teams-electron-linux/releases/latest). Make it executable with `chmod +x <filename>.AppImage`, then run it. You do not need Node.js to run the AppImage.
 
-CI собирает и проверяет AppImage при каждом push и pull request. Для публикации отправьте тег вида `v0.1.0`: версия должна совпадать с `package.json`. После успешной проверки CI создаёт GitHub Release и прикладывает AppImage. Для локальной сборки на Linux x86_64 используйте `npm run appimage`.
+CI builds and tests the AppImage on every push and pull request. To publish a release, push a tag such as `v0.1.0` that matches the version in `package.json`. If the checks pass, CI creates a GitHub Release and attaches the AppImage. To build it locally on Linux x86_64, run `npm ci` followed by `npm run appimage`.
 
-## Запуск из исходников
+## Run from source
 
-На Linux с графическим окружением и Node.js 24:
+On a Linux desktop with Node.js 24:
 
 ```sh
 npm ci
 npm start
 ```
 
-## Проверка и сборка
+Signing in requires an internet connection and a Microsoft account. Organizations that use a third-party identity provider may have trouble signing in.
+
+## Test and package
 
 ```sh
 npm test
 npm run pack
 ```
 
-Сборка находится в `dist/teams-electron-linux-linux-<архитектура>/`. Запустите внутри неё файл `teams-electron-linux`. В GitHub Actions после успешной проверки доступен архив для Linux x64: скачайте артефакт, распакуйте ZIP, затем tar.gz.
+Run `teams-electron-linux` from `dist/teams-electron-linux-linux-<arch>/`. A successful GitHub Actions run also provides a Linux x64 archive: download the artifact, unzip it, then extract the `.tar.gz` inside.
 
-Для входа нужен интернет и учётная запись Microsoft. Корпоративный вход через стороннего поставщика удостоверений может не работать.
+## Unread count in the system tray
 
-## Счётчик в системном трее
+The tray icon shows the unread count from the Teams window title, even when the window is minimized. When the count disappears, the badge clears. The badge shows **99+** for larger counts; the tooltip shows the value Teams reported. If Teams omits the count, the app does not estimate it from notifications.
 
-Значок показывает число из заголовка Teams, в том числе когда окно свёрнуто. Когда число исчезает, значок возвращается к обычному виду. Для больших значений на значке видно **99+**, а в подсказке — значение, переданное Teams. Если Teams не выводит счётчик в заголовке, приложение не пытается угадать его по уведомлениям.
+Use the tray menu to open the window or quit. Closing the main window quits the app. On GNOME, you may need an AppIndicator extension to see the icon.
 
-Меню значка позволяет открыть окно или выйти. Закрытие окна по-прежнему завершает приложение. В GNOME для отображения значка может понадобиться расширение AppIndicator.
+## Message notifications
 
-## Уведомления о сообщениях
+Keep the app open or minimized. For standard Teams notifications, turn on chat banners in Teams notification settings. These banners use the Linux desktop notification service: allow notifications in your desktop settings and turn off Do Not Disturb if you want to see them.
 
-Оставьте приложение открытым или сверните его. В Teams включите баннеры для чатов в разделе настроек уведомлений. Для обычных уведомлений Teams используются системные баннеры Linux; убедитесь, что рабочее окружение их разрешает и режим «Не беспокоить» выключен.
+The app also shows its own popup when the unread count in the window title increases. The popup shows the count, not the message text. It does not need a system notification service or take keyboard focus. Click it to open Teams, click **×** to dismiss it, or let it disappear after 8 seconds.
 
-При увеличении числа непрочитанных в заголовке приложение само показывает всплывающую карточку без текста переписки. Она не требует службы системных баннеров, не запрашивает фокус и исчезает через 8 секунд. Нажатие открывает Teams, а × закрывает карточку. Проверить вид можно через трей → **«Проверить всплывающее уведомление»**. Отключить карточки на время сеанса можно там же через **«Всплывающие уведомления»**. На Wayland размещением окна управляет композитор. Если число не меняется (например, остаётся `99+`), дополнительный баннер не появится.
+![Example popup showing three unread messages](docs/message-popup.png)
 
-## Демонстрация экрана
+To preview the popup, choose **Проверить всплывающее уведомление** (Test popup notification) from the tray menu. To turn popups off for the current session, uncheck **Всплывающие уведомления** (Popup notifications). On Wayland, the compositor controls the popup position. If the count does not change, for example when it stays at `99+`, the app does not show another popup.
 
-Во время встречи нажмите **Поделиться**, затем выберите экран или окно. В X11 появится меню приложения. В Wayland для выбора может сначала открыться системный диалог: нужны работающие PipeWire, xdg-desktop-portal и подходящий портальный модуль рабочего стола. Подтвердите выбранный источник в меню приложения. Отмена не начинает трансляцию. Остановить её можно кнопкой Teams.
+## Screen sharing
 
-Передаётся изображение, но не системный звук Linux. Микрофон звонка работает отдельно. Приложение использует веб-версию Teams: набор функций зависит от учётной записи, политик организации и поддержки Microsoft в веб-клиенте. Это не замена всем возможностям нативного клиента.
+In a meeting, click **Share**, then choose a screen or window. On X11, select the source from the app menu. On Wayland, a system picker may appear first; this requires PipeWire, `xdg-desktop-portal`, and the portal backend for your desktop. Confirm the selected source in the app menu. Canceling does not start sharing. Use the Teams meeting controls to stop sharing.
+
+Screen sharing sends video but not Linux system audio. Your meeting microphone works separately. Available features depend on your account, your organization's policies, and what Microsoft supports in Teams on the web. The app does not provide every feature of the native client.
