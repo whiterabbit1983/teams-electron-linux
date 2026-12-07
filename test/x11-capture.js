@@ -10,7 +10,7 @@ app.whenReady().then(async () => {
   ses.protocol.handle('https', () => new Response('<body style="background:green">Capture fixture</body>', { headers: { 'content-type': 'text/html' } }));
   installScreenShare(ses, electron, (_, sources) => (sources.find(s => s.id.startsWith('screen:')) ?? sources.find(s => s.id.startsWith('window:')))?.id);
   const win = new BrowserWindow({ webPreferences: { sandbox: true } });
-  await win.loadURL('https://teams.microsoft.com/');
+  await win.loadURL(require('../policy').HOME);
   const size = await win.webContents.executeJavaScript(
     '(' + (async () => {
       const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });

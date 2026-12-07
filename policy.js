@@ -1,4 +1,4 @@
-const HOME = 'https://teams.microsoft.com/';
+const HOME = 'https://teams.cloud.microsoft/';
 function trusted(value, auth = true) {
   try {
     const u = new URL(value);
