@@ -1,3 +1,4 @@
+const { createToast } = require('./toast');
 const { messageAlerts } = require('./message-alerts');
 const { trusted } = require('./policy');
 
@@ -29,14 +30,17 @@ function bitmap(count) {
   }
   return buf;
 }
-function installTray({ Tray, nativeImage, Menu, app, Notification }, win) {
+function installTray(electron, win) {
+  const { Tray, nativeImage, Menu, app } = electron;
   const icon = count => nativeImage.createFromBitmap(bitmap(count), { width:32, height:32 });
   const tray = new Tray(icon(''));
   const show = () => { if (!win.isDestroyed()) { if(win.isMinimized()) win.restore(); win.show(); win.focus(); } };
-  const alerts = messageAlerts(Notification, show);
+  const popup = createToast(electron, show);
+  const alerts = messageAlerts(popup);
   tray.setContextMenu(Menu.buildFromTemplate([
     {label:'Открыть Teams', click:show},
-    {label:'Уведомлять при росте счётчика', type:'checkbox', checked:true, click:item=>alerts.setEnabled(item.checked)},
+    {label:'Проверить всплывающее уведомление', click:()=>popup.show('')},
+    {label:'Всплывающие уведомления', type:'checkbox', checked:true, click:item=>alerts.setEnabled(item.checked)},
     {label:'Выход',click:() => app.quit()}
   ]));
   tray.on('click',show);

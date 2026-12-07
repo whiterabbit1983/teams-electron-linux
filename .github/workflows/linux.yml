@@ -19,6 +19,7 @@ jobs:
       - name: Smoke test packaged window
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          timeout 30 xvfb-run -a ./node_modules/.bin/electron test/popup-linux.js
           timeout 45 xvfb-run -a ./node_modules/.bin/electron test/x11-capture.js
           timeout 60 xvfb-run -a dist/*.AppImage --appimage-extract-and-run --smoke-test
       - run: tar -C dist -czf teams-electron-linux-x64.tar.gz teams-electron-linux-linux-x64
