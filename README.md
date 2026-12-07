@@ -34,16 +34,6 @@ The tray icon shows the unread count from the Teams window title, even when the 
 
 Use the tray menu to open the window or quit. Closing the main window quits the app. On GNOME, you may need an AppIndicator extension to see the icon.
 
-## Message notifications
-
-Keep the app open or minimized. For standard Teams notifications, turn on chat banners in Teams notification settings. These banners use the Linux desktop notification service: allow notifications in your desktop settings and turn off Do Not Disturb if you want to see them.
-
-The app also shows its own popup when the unread count in the window title increases. The popup shows the count, not the message text. It does not need a system notification service or take keyboard focus. Click it to open Teams, click **×** to dismiss it, or let it disappear after 8 seconds.
-
-![Example popup showing three unread messages](docs/message-popup.png)
-
-To preview the popup, choose **Проверить всплывающее уведомление** (Test popup notification) from the tray menu. To turn popups off for the current session, uncheck **Всплывающие уведомления** (Popup notifications). On Wayland, the compositor controls the popup position. If the count does not change, for example when it stays at `99+`, the app does not show another popup.
-
 ## Screen sharing
 
 In a meeting, click **Share**, then choose a screen or window. On X11, select the source from the app menu. On Wayland, a system picker may appear first; this requires PipeWire, `xdg-desktop-portal`, and the portal backend for your desktop. Confirm the selected source in the app menu. Canceling does not start sharing. Use the Teams meeting controls to stop sharing.
